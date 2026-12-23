@@ -211,6 +211,23 @@ Ten plik jest **punktem wejścia** do projektu, a `WSPOLPRACA.md` opisuje zasady
 - [ ] Rozważyć przejście na budowanie lokalne + rejestr obrazów, jeśli budowanie na serwerze okaże się zbyt wolne
 - [ ] Pamiętać o logowaniu na FreeDNS co kilka miesięcy (inaczej subdomena może wygasnąć)
 
+## Backlog / Gotowość produkcyjna (2026-12-22)
+
+Przegląd według checklisty [7 rzeczy przed publikacją aplikacji](https://www.youtube.com/watch?v=s_CtxZqk6Ek). Kolejność = priorytet.
+
+- [ ] **Kopia zapasowa bazy** - najpilniejsze: nie znaleziono żadnej, więc utrata serwera może oznaczać utratę wszystkich kont i książek. Sprawdzone: repo, cron użytkownika i timery systemd na serwerze; niesprawdzone: cron roota i kopie dysku w panelu Oracle. Zakres: codzienny zrzut MariaDB, zaszyfrowany, trzymany **poza tym serwerem**, z ustalonym czasem przechowywania. Zrobione dopiero po próbnym odtworzeniu do pustej bazy i porównaniu liczby wierszy
+- [ ] **Monitoring** - endpoint health, który sprawdza też połączenie z bazą, i zewnętrzny monitor z powiadomieniem mailem. Darmowe plany: UptimeRobot co 5 minut, Better Stack co 3 minuty
+- [ ] **Testy przy każdym pushu** - GitHub Actions dla backendu i frontendu oraz blokada merge do `develop` przy czerwonych testach (repo jest publiczne, więc darmowy plan GitHuba wystarcza). Testy backendu potrzebują MariaDB także w CI. To pierwszy krok do CI/CD, automatyczne wdrażanie osobno
+- [ ] **Numer błędu** - unikalny identyfikator żądania w logach i w komunikacie dla użytkownika, bez haseł i tokenów w logach. Sentry opcjonalnie, dopiero gdy same logi nie wystarczą
+- [ ] **Usuwanie konta** - jedna operacja kasująca użytkownika i jego książki, z potwierdzeniem w UI i testem, że nic nie zostało
+- [ ] **Pobranie swoich danych** - eksport konta i książek do jednego pliku, bez hasha hasła
+
+Już spełnione: hashowanie haseł, izolacja danych per użytkownik w SQL, rate limit logowania.
+
+Świadomie **odrzucone**:
+- **Szyfrowanie pól w bazie** - z danych osobowych w tabeli `users` są tylko email i nazwa użytkownika, a klucz leżałby na tym samym serwerze. Koszt (migracja, osobny hash do wyszukiwania po emailu) jest większy niż zysk; ważniejsze jest szyfrowanie kopii zapasowych
+- **Lista wykluczeń maili** - aplikacja nie wysyła maili. Wrócić do tematu, gdy zacznie
+
 ## Backlog / Migracje bazy danych
 - [x] Flyway wdrożony, `V1__create_books_table.sql`
 - [x] `V2__create_users_table.sql`, `V3__add_user_id_to_books.sql` (nullable na start), `V4__make_isbn_unique_per_user.sql`, `V5__make_user_id_not_null.sql`, `V6__add_cover_url_to_books.sql`, `V7__add_books_user_id_index.sql` - wszystkie zweryfikowane na lokalnej i produkcyjnej MariaDB
@@ -330,6 +347,7 @@ Przy sprawdzaniu rozkładu lat w odpowiedziach BN: dla Sapkowskiego, po pełnym 
 ---
 
 ## Następny krok
+- [ ] **Najpierw:** kopia zapasowa bazy (patrz "Backlog / Gotowość produkcyjna")
 - [ ] Nowa funkcja z Backlog / Model Book (dateAdded, tagi, favorite)
 - [ ] Albo pozycja z Backlog / Techniczne / Deployment (healthcheck MariaDB, CI/CD)
 - [ ] Albo okładki: pole na ręczny URL + fallback Open Library w `<img>` (patrz "Okładki - research źródeł")
