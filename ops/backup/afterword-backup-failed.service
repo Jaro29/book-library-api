@@ -1,0 +1,6 @@
+[Unit]
+Description=Powiadomienie o nieudanej kopii AfterWord
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/notify-send -u critical -a AfterWord "Kopia bazy AfterWord nie powiodła się" "Szczegóły: journalctl --user -u afterword-backup"
