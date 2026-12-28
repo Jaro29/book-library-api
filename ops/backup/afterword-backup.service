@@ -1,0 +1,15 @@
+[Unit]
+Description=Kopia zapasowa bazy AfterWord
+OnFailure=afterword-backup-failed.service
+# Timer z Persistent może ruszyć przed siecią, stąd ponowienia. Powiadomienie dopiero po ostatniej próbie.
+StartLimitIntervalSec=2h
+StartLimitBurst=4
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/afterword-backup
+Restart=on-failure
+# Bez "direct" OnFailure uruchamia się po każdej próbie, nie tylko po ostatniej.
+RestartMode=direct
+RestartSec=5min
+TimeoutStartSec=10min

@@ -110,6 +110,41 @@ Test na żywo: `https://afterword.coffe.ink`
 ### Kluczowa zasada: dane przetrwają aktualizacje
 `mariadb-data` to nazwany wolumen - `docker compose up -d --build` nigdy go nie usuwa. Jedyny sposób utraty danych: `docker compose down -v` - **nigdy na serwerze produkcyjnym**.
 
+## Kopia zapasowa bazy
+
+Raz dziennie o 13:00 desktop pobiera zrzut bazy przez SSH, sprawdza go, szyfruje (`age`) i zapisuje w dwóch miejscach: `~/Kopie/afterword` i `drive-jaro:Kopie/afterword` (Dysk Google, `rclone`). Zostaje 30 kopii dziennych i 12 miesięcznych. Na serwerze nic nie jest zainstalowane.
+
+**Dlaczego kopię pobiera desktop, a nie wysyła serwer:** serwer musiałby mieć token do chmury, więc włamanie na niego pozwalałoby skasować także kopie. Koszt: gdy desktop jest wyłączony, nowa kopia nie powstaje; timer nadrabia ją po włączeniu.
+
+**Klucz prywatny jest tylko w KeePassXC** (wpis `AfterWord - klucz kopii bazy`, załącznik `afterword-backup-age.key`). Bez niego kopii nie da się odczytać. Wymaga `age` 1.3 lub nowszego (klucz postkwantowy).
+
+### Instalacja (nowy komputer)
+Potrzebne: `age`, `zstd`, skonfigurowany `rclone`, klucz SSH do serwera bez hasła, a do próby odtworzenia Docker. Timer włączać tylko na jednym komputerze.
+```bash
+mkdir -p ~/.config/afterword-backup && chmod 700 ~/.config/afterword-backup
+cp ops/backup/config.env.example ~/.config/afterword-backup/config.env    # i uzupełnić
+age-keygen -y <plik-z-kluczem-prywatnym> > ~/.config/afterword-backup/recipient.txt
+install -Dm755 ops/backup/backup-db.sh ~/.local/bin/afterword-backup
+install -Dm644 -t ~/.config/systemd/user ops/backup/*.service ops/backup/*.timer
+systemctl --user daemon-reload && systemctl --user enable --now afterword-backup.timer
+```
+Po zmianie skryptu albo plików systemd w repo powtórzyć trzy ostatnie polecenia, bo timer używa zainstalowanej kopii.
+
+### Kontrola
+- Ostatnie uruchomienia: `journalctl --user -u afterword-backup -n 20`. Błąd jest ponawiany co 5 minut, po czwartej nieudanej próbie pojawia się powiadomienie na pulpicie
+- Próba odtworzenia do pustej, tymczasowej bazy i porównanie z produkcją (produkcję tylko czyta):
+```bash
+keepassxc-cli attachment-export --stdout ~/KeePass/BazaKeePass.kdbx "AfterWord - klucz kopii bazy" afterword-backup-age.key | ops/backup/restore-test.sh -
+```
+
+### Odtworzenie na produkcji
+**Zastępuje obecne tabele zawartością kopii.** Na nowym serwerze najpierw sklonować repo, utworzyć `.env` i uruchomić samą bazę: `docker compose up -d mariadb`. Na działającym serwerze najpierw zatrzymać backend: `docker compose stop backend`. Potem z desktopu:
+```bash
+age -d -i <plik-z-kluczem-prywatnym> <kopia>.sql.zst.age | zstd -dc | ssh -i ~/.ssh/id_ed25519_oracle ubuntu@<serwer> \
+  'docker exec -i book-library-api-mariadb-1 sh -c '"'"'MYSQL_PWD="$MARIADB_PASSWORD" mariadb -u"$MARIADB_USER" "$MARIADB_DATABASE"'"'"
+```
+Na koniec na serwerze `docker compose up -d` i `docker compose restart frontend`. Tej ścieżki na produkcji jeszcze nie ćwiczono, sprawdzone jest samo wgranie kopii do pustej bazy.
+
 ## Aktualizacja systemu na serwerze
 
 ```bash

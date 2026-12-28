@@ -215,7 +215,7 @@ Ten plik jest **punktem wejścia** do projektu, a `WSPOLPRACA.md` opisuje zasady
 
 Przegląd według checklisty [7 rzeczy przed publikacją aplikacji](https://www.youtube.com/watch?v=s_CtxZqk6Ek). Kolejność = priorytet.
 
-- [ ] **Kopia zapasowa bazy** - najpilniejsze: nie znaleziono żadnej, więc utrata serwera może oznaczać utratę wszystkich kont i książek. Sprawdzone: repo, cron użytkownika i timery systemd na serwerze; niesprawdzone: cron roota i kopie dysku w panelu Oracle. Zakres: codzienny zrzut MariaDB, zaszyfrowany, trzymany **poza tym serwerem**, z ustalonym czasem przechowywania. Zrobione dopiero po próbnym odtworzeniu do pustej bazy i porównaniu liczby wierszy
+- [x] **Kopia zapasowa bazy** (2026-12-28) - codzienny zrzut pobierany przez desktop, zaszyfrowany, trzymany lokalnie i na Dysku Google. Próbne odtworzenie do pustej bazy zgodne z produkcją: liczba wierszy i sumy kontrolne wszystkich tabel. Opis i odtwarzanie: `DEPLOYMENT.md`, "Kopia zapasowa bazy"
 - [ ] **Monitoring** - endpoint health, który sprawdza też połączenie z bazą, i zewnętrzny monitor z powiadomieniem mailem. Darmowe plany: UptimeRobot co 5 minut, Better Stack co 3 minuty
 - [ ] **Testy przy każdym pushu** - GitHub Actions dla backendu i frontendu oraz blokada merge do `develop` przy czerwonych testach (repo jest publiczne, więc darmowy plan GitHuba wystarcza). Testy backendu potrzebują MariaDB także w CI. To pierwszy krok do CI/CD, automatyczne wdrażanie osobno
 - [ ] **Numer błędu** - unikalny identyfikator żądania w logach i w komunikacie dla użytkownika, bez haseł i tokenów w logach. Sentry opcjonalnie, dopiero gdy same logi nie wystarczą
@@ -347,7 +347,7 @@ Przy sprawdzaniu rozkładu lat w odpowiedziach BN: dla Sapkowskiego, po pełnym 
 ---
 
 ## Następny krok
-- [ ] **Najpierw:** kopia zapasowa bazy (patrz "Backlog / Gotowość produkcyjna")
+- [ ] **Najpierw:** monitoring (patrz "Backlog / Gotowość produkcyjna")
 - [ ] Nowa funkcja z Backlog / Model Book (dateAdded, tagi, favorite)
 - [ ] Albo pozycja z Backlog / Techniczne / Deployment (healthcheck MariaDB, CI/CD)
 - [ ] Albo okładki: pole na ręczny URL + fallback Open Library w `<img>` (patrz "Okładki - research źródeł")

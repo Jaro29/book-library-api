@@ -1,0 +1,9 @@
+[Unit]
+Description=Codzienna kopia zapasowa bazy AfterWord
+
+[Timer]
+OnCalendar=*-*-* 13:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
