@@ -217,6 +217,9 @@ Przegląd według checklisty [7 rzeczy przed publikacją aplikacji](https://www.
 
 - [x] **Kopia zapasowa bazy** (2026-12-28) - codzienny zrzut pobierany przez desktop, zaszyfrowany, trzymany lokalnie i na Dysku Google. Próbne odtworzenie do pustej bazy zgodne z produkcją: liczba wierszy i sumy kontrolne wszystkich tabel. Opis i odtwarzanie: `DEPLOYMENT.md`, "Kopia zapasowa bazy"
 - [ ] **Monitoring** - endpoint health, który sprawdza też połączenie z bazą, i zewnętrzny monitor z powiadomieniem mailem. Darmowe plany: UptimeRobot co 5 minut, Better Stack co 3 minuty
+  - Plan: Spring Boot Actuator, w `SecurityConfig` wpuścić bez logowania tylko `/actuator/health`, test, wdrożenie, monitor zewnętrzny (UptimeRobot), próba z zatrzymaną bazą
+  - Monitor ma pytać o `/api/actuator/health` - bez `/api` nginx zwraca 200 ze stroną Angulara nawet przy martwym backendzie
+  - Kod pisze Jaro (nauka Spring Security), agent prowadzi i robi review
 - [ ] **Testy przy każdym pushu** - GitHub Actions dla backendu i frontendu oraz blokada merge do `develop` przy czerwonych testach (repo jest publiczne, więc darmowy plan GitHuba wystarcza). Testy backendu potrzebują MariaDB także w CI. To pierwszy krok do CI/CD, automatyczne wdrażanie osobno
 - [ ] **Numer błędu** - unikalny identyfikator żądania w logach i w komunikacie dla użytkownika, bez haseł i tokenów w logach. Sentry opcjonalnie, dopiero gdy same logi nie wystarczą
 - [ ] **Usuwanie konta** - jedna operacja kasująca użytkownika i jego książki, z potwierdzeniem w UI i testem, że nic nie zostało
